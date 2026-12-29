@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/style.css"><h2>Payment request (test mode)</h2>
+<h3 id="info"></h3>
+<button id="pay" hidden>Pay</button>
+<script src="/mypay.js"></script>
+<script>
+async function load() {
+  const order = await (await fetch("/orders/" + location.pathname.split("/").pop())).json();
+  info.textContent = order.amount ? `Rs ${order.amount} - ${order.status}` : "Link not found";
+  pay.hidden = !["created", "failed"].includes(order.status);
+  pay.onclick = () => MyPay.open({ order, onDone: load });
+}
+load();
+</script><script src="/nav.js"></script>

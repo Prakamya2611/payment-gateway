@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/style.css"><h2>Store (test mode)</h2>
+<div class="grid" id="list"></div>
+<script src="/mypay.js"></script>
+<script>
+async function load() {
+  for (const [id, name, price] of await (await fetch("/products")).json()) {
+    const b = document.createElement("button");
+    b.textContent = `${name} - Rs ${price}`;
+    b.onclick = async () => MyPay.open({ order: await (await fetch(`/products/${id}/order`, { method: "POST" })).json(), onDone: () => {} });
+    list.appendChild(b);
+  }
+}
+load();
+</script><script src="/nav.js"></script>

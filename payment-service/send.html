@@ -1,0 +1,21 @@
+﻿<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/style.css">
+
+<meta charset="utf-8">
+<h2>Send money by UPI (REAL money)</h2>
+<p>Receiver UPI ID <input id="upi" placeholder="name@bank"></p>
+<p>Amount <input id="amount" type="number" value="1" min="1"></p>
+<button onclick="make()">Show QR</button>
+<div id="box"></div>
+<p>Check the receiver's name in your UPI app before paying. This site cannot confirm the payment.</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+function make() {
+  box.innerHTML = "";
+  new QRCode(box, `upi://pay?pa=${encodeURIComponent(upi.value.trim())}&am=${amount.value}&cu=INR`);
+}
+</script>
+
+
+<script src="/nav.js"></script>

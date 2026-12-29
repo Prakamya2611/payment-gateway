@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/style.css">
+<h2>Webhook log</h2>
+<p><a href="/dashboard/export.csv">Download payments (CSV)</a></p>
+<table><tbody id="rows"></tbody></table>
+<script>
+async function load() {
+  const data = await (await fetch("/dashboard/webhooks/data")).json();
+  rows.innerHTML = data.map(([id, body, tries, ok]) => `<tr><td>${body}</td><td>${ok ? "Delivered" : "Waiting or failed"} (${tries})</td><td><button onclick="resend(${id})">Send again</button></td></tr>`).join("");
+}
+async function resend(id) { await fetch(`/dashboard/webhooks/${id}/resend`, { method: "POST" }); load(); }
+load();
+setInterval(load, 5000);
+</script>
+<script src="/nav.js"></script>

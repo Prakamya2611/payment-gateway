@@ -1,0 +1,15 @@
+﻿<!doctype html>
+<link rel="stylesheet" href="/style.css">
+<h2>Demo Shop</h2>
+<p>T-shirt: Rs 499</p>
+<button onclick="buy()">Buy now</button>
+<pre id="result"></pre>
+<script src="/mypay.js"></script>
+<script>
+async function buy() {
+  const order = await (await fetch("/orders", { method: "POST" })).json();
+  MyPay.open({ order, onDone: p => result.textContent = `Payment #${p.id}: ${p.status}` });
+}
+</script>
+
+<script src="/nav.js"></script>

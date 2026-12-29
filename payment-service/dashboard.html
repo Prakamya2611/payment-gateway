@@ -1,22 +1,24 @@
-﻿<meta charset="utf-8">
-<style>
-body { font-family: sans-serif; max-width: 600px; margin: 40px auto; }
-table { width: 100%; border-collapse: collapse; }
-td, th { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
-</style>
-<h2>Payments dashboard</h2>
+﻿<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/style.css"><h2>Dashboard</h2>
 <h3 id="total"></h3>
-<table>
-  <thead><tr><th>ID</th><th>Amount</th><th>Status</th></tr></thead>
-  <tbody id="rows"></tbody>
-</table>
+<div id="chart"></div>
+<input id="search" placeholder="Search by ID or amount" oninput="draw()">
+<select id="filter" onchange="draw()"><option value="">All</option><option>success</option><option>failed</option><option>pending</option></select>
+<table><tbody id="rows"></tbody></table>
 <script>
-async function load() {
-  const data = await (await fetch("/payments")).json();
-  const sum = data.filter(p => p[2] === "success").reduce((s, p) => s + p[1], 0);
-  total.textContent = `Total successful: ₹${sum}`;
-  rows.innerHTML = data.reverse().map(p => `<tr><td>${p[0]}</td><td>₹${p[1]}</td><td>${p[2]}</td></tr>`).join("");
+let data = [];
+async function load() { data = await (await fetch("/refunds")).json(); draw(); }
+function draw() {
+  total.textContent = "Net received: Rs " + data.filter(p => p[2] === "success").reduce((s, p) => s + p[1] - p[3], 0);
+  chart.innerHTML = ["success", "failed", "pending"].map(st => {
+    const n = data.filter(p => p[2] === st).length;
+    return `<div>${st}: ${n}<div style="height:12px;background:#166534;width:${data.length ? 100 * n / data.length : 0}%"></div></div>`;
+  }).join("");
+  const q = search.value;
+  rows.innerHTML = data.filter(p => (!filter.value || p[2] === filter.value) && (String(p[0]).includes(q) || String(p[1]).includes(q)))
+    .map(([id, amt, st, ref]) => `<tr><td><a href="/receipt/${id}">#${id}</a></td><td>Rs ${amt}</td><td>${st}${ref ? " (refunded " + ref + ")" : ""}</td><td>${st === "success" && ref < amt ? `<button onclick="refund(${id},${amt - ref})">Refund</button>` : ""}</td></tr>`).join("");
 }
+async function refund(id, amt) { await fetch(`/refunds/${id}?amount=${amt}`, { method: "POST" }); load(); }
 load();
-setInterval(load, 3000);
-</script>
+</script><script src="/nav.js"></script>
+
+

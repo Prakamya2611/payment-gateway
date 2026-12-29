@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/style.css">
+<h2>Developer guide (test mode)</h2>
+<p>1. Create an order: <b>POST /orders</b> (demo price Rs 499).</p>
+<p>2. Open the checkout:</p>
+<pre>&lt;script src="/mypay.js"&gt;&lt;/script&gt;
+MyPay.open({ order, onDone: p =&gt; console.log(p.status) });</pre>
+<p>3. Pick success, failure, slow or bank down to test your app.</p>
+<script src="/nav.js"></script>

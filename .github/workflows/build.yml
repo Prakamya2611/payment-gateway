@@ -1,0 +1,9 @@
+name: Build
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t payment-service payment-service
+      - run: docker build -t mock-bank mock-bank

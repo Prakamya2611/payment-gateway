@@ -1,0 +1,22 @@
+﻿<meta charset="utf-8">
+<style>
+body { font-family: sans-serif; max-width: 600px; margin: 40px auto; }
+table { width: 100%; border-collapse: collapse; }
+td, th { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; }
+</style>
+<h2>Payments dashboard</h2>
+<h3 id="total"></h3>
+<table>
+  <thead><tr><th>ID</th><th>Amount</th><th>Status</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script>
+async function load() {
+  const data = await (await fetch("/payments")).json();
+  const sum = data.filter(p => p[2] === "success").reduce((s, p) => s + p[1], 0);
+  total.textContent = `Total successful: ₹${sum}`;
+  rows.innerHTML = data.reverse().map(p => `<tr><td>${p[0]}</td><td>₹${p[1]}</td><td>${p[2]}</td></tr>`).join("");
+}
+load();
+setInterval(load, 3000);
+</script>

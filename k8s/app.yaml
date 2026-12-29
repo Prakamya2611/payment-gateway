@@ -9,7 +9,11 @@ spec:
     spec:
       containers:
       - name: payment-service
-        image: payment-gateway-payment-service:v2
+        image: payment-gateway-payment-service:v4
+        readinessProbe: {httpGet: {path: /payments, port: 8000}, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /docs, port: 8000}, initialDelaySeconds: 10, periodSeconds: 10}
+        env:
+        - {name: DB_PASSWORD, valueFrom: {secretKeyRef: {name: db-secret, key: password}}}
         imagePullPolicy: IfNotPresent
 ---
 apiVersion: v1
@@ -31,7 +35,7 @@ spec:
     spec:
       containers:
       - name: mock-bank
-        image: payment-gateway-mock-bank:v2
+        image: payment-gateway-mock-bank:v3
         imagePullPolicy: IfNotPresent
 ---
 apiVersion: v1
@@ -62,7 +66,7 @@ spec:
       - name: db
         image: postgres:17
         env:
-        - {name: POSTGRES_PASSWORD, value: learning123}
+        - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: db-secret, key: password}}}
         - {name: POSTGRES_DB, value: payments}
         volumeMounts:
         - {name: data, mountPath: /var/lib/postgresql/data}

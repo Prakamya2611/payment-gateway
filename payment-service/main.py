@@ -1,9 +1,10 @@
+import os
 import httpx
 import psycopg
 from fastapi import FastAPI
 
 app = FastAPI()
-DB = "postgresql://postgres:learning123@db:5432/payments"
+DB = f"postgresql://postgres:{os.environ.get('DB_PASSWORD', 'learning123')}@db:5432/payments"
 
 with psycopg.connect(DB) as conn:
     conn.execute("CREATE TABLE IF NOT EXISTS payments (id SERIAL PRIMARY KEY, amount INT, status TEXT)")
@@ -37,3 +38,7 @@ from fastapi.responses import FileResponse
 @app.get("/")
 def checkout():
     return FileResponse("checkout.html")
+
+@app.get("/dashboard")
+def dashboard():
+    return FileResponse("dashboard.html")

@@ -1,0 +1,23 @@
+services:
+  payment-service:
+    build: ./payment-service
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  mock-bank:
+    build: ./mock-bank
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: learning123
+      POSTGRES_DB: payments
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 3s
+      retries: 10
+volumes:
+  pgdata:

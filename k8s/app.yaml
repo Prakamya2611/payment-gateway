@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: payment-service}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: payment-service}}
+  template:
+    metadata: {labels: {app: payment-service}}
+    spec:
+      containers:
+      - name: payment-service
+        image: payment-gateway-payment-service:v2
+        imagePullPolicy: IfNotPresent
+---
+apiVersion: v1
+kind: Service
+metadata: {name: payment-service}
+spec:
+  type: LoadBalancer
+  selector: {app: payment-service}
+  ports: [{port: 8000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: mock-bank}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: mock-bank}}
+  template:
+    metadata: {labels: {app: mock-bank}}
+    spec:
+      containers:
+      - name: mock-bank
+        image: payment-gateway-mock-bank:v2
+        imagePullPolicy: IfNotPresent
+---
+apiVersion: v1
+kind: Service
+metadata: {name: mock-bank}
+spec:
+  selector: {app: mock-bank}
+  ports: [{port: 8000}]
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: pgdata}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: db}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: db}}
+  template:
+    metadata: {labels: {app: db}}
+    spec:
+      containers:
+      - name: db
+        image: postgres:17
+        env:
+        - {name: POSTGRES_PASSWORD, value: learning123}
+        - {name: POSTGRES_DB, value: payments}
+        volumeMounts:
+        - {name: data, mountPath: /var/lib/postgresql/data}
+      volumes:
+      - name: data
+        persistentVolumeClaim: {claimName: pgdata}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: db}
+spec:
+  selector: {app: db}
+  ports: [{port: 5432}]

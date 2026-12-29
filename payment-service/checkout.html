@@ -1,0 +1,29 @@
+﻿<meta charset="utf-8">
+<style>
+body { font-family: sans-serif; background: #eef2f7; color: #222; }
+.card { max-width: 320px; margin: 60px auto; padding: 24px; background: white; border-radius: 12px; }
+input, button { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 10px; }
+</style>
+<div class="card">
+  <h2>My Payment Gateway</h2>
+  <input id="amount" type="number" value="100" min="1">
+  <button onclick="pay()">Pay</button>
+  <button onclick="newOrder()">New order</button>
+  <h3 id="result"></h3>
+</div>
+<script>
+let key = crypto.randomUUID();
+function newOrder() {
+  key = crypto.randomUUID();
+  result.textContent = "New order ready";
+}
+async function pay() {
+  try {
+    const response = await fetch(`/pay?amount=${amount.value}&key=${key}`, { method: "POST" });
+    const p = await response.json();
+    result.textContent = `Payment #${p.id} of ₹${p.amount}: ${p.status}` + (p.duplicate ? " (already processed, not charged again)" : "");
+  } catch {
+    result.textContent = "Something went wrong. Please try again.";
+  }
+}
+</script>
